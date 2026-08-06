@@ -261,7 +261,7 @@
 
   <section class="card">
     <h2><span class="num">2</span>Pontuação</h2>
-    <p class="hint">Clique em + para dar 1 ponto ao jogador na rodada.</p>
+    <p class="hint">Clique em + para dar 1 ponto ao jogador na rodada. A ordem da lista é fixa (não muda com os pontos) para facilitar a contagem.</p>
     <ul class="players" id="playersList"></ul>
   </section>
 
@@ -338,9 +338,7 @@
       return;
     }
 
-    const sorted = [...players].sort((a,b) => b.points - a.points);
-
-    sorted.forEach(p => {
+    players.forEach(p => {
       const li = document.createElement('li');
       li.innerHTML = `
         <span class="pname">${escapeHtml(p.name)}</span>
