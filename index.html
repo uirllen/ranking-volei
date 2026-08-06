@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tok de Bola — Ranking</title>
+<style>
+  :root{
+    --sand: #F3E6C9;
+    --sand-deep: #E8D3A0;
+    --court: #1E4A5F;
+    --court-deep: #123240;
+    --ball: #E8871E;
+    --ball-deep: #C96A0E;
+    --line: #F7F1E3;
+    --ink: #22303C;
+    --gold: #E4B94B;
+    --silver: #C7CDD3;
+    --bronze: #C98550;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background:
+      repeating-linear-gradient(135deg, var(--sand) 0px, var(--sand) 40px, var(--sand-deep) 40px, var(--sand-deep) 80px);
+    color:var(--ink);
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  .net-line{
+    height:6px;
+    background: repeating-linear-gradient(90deg, var(--line) 0 18px, var(--court) 18px 20px);
+    border-top:2px solid var(--court-deep);
+    border-bottom:2px solid var(--court-deep);
+  }
+  header{
+    background: var(--court);
+    color: var(--line);
+    text-align:center;
+    padding: 34px 20px 44px;
+    position:relative;
+  }
+  header h1{
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight:900;
+    font-style:italic;
+    font-size: clamp(2.2rem, 6vw, 3.4rem);
+    letter-spacing: 1px;
+    margin:0;
+    text-shadow: 3px 3px 0 var(--court-deep);
+  }
+  header p{
+    margin:8px 0 0;
+    opacity:.85;
+    font-size:.95rem;
+    letter-spacing:2px;
+    text-transform:uppercase;
+  }
+  .ball-icon{
+    display:inline-block;
+    width:34px;height:34px;
+    border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #fff, var(--ball) 55%, var(--ball-deep));
+    vertical-align:middle;
+    margin:0 10px;
+    box-shadow: inset -3px -3px 6px rgba(0,0,0,.25);
+  }
+  main{
+    max-width: 920px;
+    margin: -20px auto 0;
+    padding: 0 18px;
+    display:grid;
+    gap:28px;
+  }
+  .card{
+    background: var(--line);
+    border-radius: 14px;
+    box-shadow: 0 10px 24px rgba(18,50,64,.18);
+    padding: 22px 24px;
+    border: 2px solid var(--court-deep);
+  }
+  .card h2{
+    margin:0 0 14px;
+    font-size:1.15rem;
+    text-transform:uppercase;
+    letter-spacing:1.5px;
+    color:var(--court-deep);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .card h2 .num{
+    background:var(--ball);
+    color:#fff;
+    width:26px;height:26px;
+    border-radius:50%;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-size:.85rem;
+  }
+  textarea{
+    width:100%;
+    min-height:110px;
+    border:2px dashed var(--court);
+    border-radius:10px;
+    padding:12px;
+    font-size:1rem;
+    font-family:inherit;
+    resize:vertical;
+    background:#fffdf7;
+  }
+  .row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:12px;
+  }
+  button{
+    cursor:pointer;
+    border:none;
+    border-radius:8px;
+    font-weight:700;
+    font-family:inherit;
+    transition: transform .12s ease;
+  }
+  button:active{transform: scale(.94);}
+  .btn-primary{
+    background:var(--court);
+    color:var(--line);
+    padding:11px 20px;
+    font-size:.95rem;
+  }
+  .btn-primary:hover{background:var(--court-deep);}
+  .hint{
+    font-size:.82rem;
+    color:#5b6b73;
+    margin-top:6px;
+  }
+  ul.players{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:grid;
+    gap:8px;
+  }
+  ul.players li{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:#fffdf7;
+    border:1px solid #e3dcc7;
+    border-radius:10px;
+    padding:10px 14px;
+  }
+  .pname{font-weight:600;}
+  .pscore{
+    font-weight:900;
+    color:var(--ball-deep);
+    min-width:34px;
+    text-align:center;
+  }
+  .pbtns{display:flex; gap:6px; align-items:center;}
+  .btn-add{
+    background:var(--ball);
+    color:#fff;
+    width:30px;height:30px;
+    font-size:1.1rem;
+    line-height:1;
+  }
+  .btn-add:hover{background:var(--ball-deep);}
+  .btn-sub{
+    background:#dfe4e6;
+    color:var(--ink);
+    width:30px;height:30px;
+    font-size:1.1rem;
+    line-height:1;
+  }
+  .btn-remove{
+    background:none;
+    color:#a94438;
+    font-size:.8rem;
+    padding:4px 6px;
+  }
+  .empty{
+    color:#8a7f66;
+    font-style:italic;
+    padding:8px 0;
+  }
+  /* Pódio */
+  .podium{
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    gap:14px;
+    padding-top:10px;
+  }
+  .pod-block{
+    text-align:center;
+    flex:1;
+    max-width:180px;
+  }
+  .pod-name{
+    font-weight:800;
+    margin-bottom:6px;
+    font-size:.95rem;
+    word-break:break-word;
+  }
+  .pod-pts{
+    font-size:.85rem;
+    margin-bottom:8px;
+    color:var(--court-deep);
+  }
+  .pod-stand{
+    border-radius:8px 8px 0 0;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding-top:10px;
+    color:#fff;
+    font-weight:900;
+    font-size:1.8rem;
+    font-family:Georgia, serif;
+  }
+  .pod-1 .pod-stand{ height:130px; background: linear-gradient(180deg, var(--gold), #c99b2e); }
+  .pod-2 .pod-stand{ height:95px; background: linear-gradient(180deg, var(--silver), #9aa3ab); order:-1; }
+  .pod-3 .pod-stand{ height:70px; background: linear-gradient(180deg, var(--bronze), #a3652f); }
+  .pod-2{ order:-1; }
+  .pod-medal{ font-size:1.6rem; }
+  footer{
+    text-align:center;
+    font-size:.8rem;
+    color:#5b6b73;
+    margin-top:30px;
+  }
+  @media (max-width:600px){
+    .podium{ gap:8px; }
+    .pod-block{ max-width:110px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span class="ball-icon"></span>Tok de Bola<span class="ball-icon"></span></h1>
+  <p>Ranking dos jogadores</p>
+</header>
+<div class="net-line"></div>
+
+<main>
+
+  <section class="card">
+    <h2><span class="num">1</span>Lista de presença</h2>
+    <p class="hint">Cole abaixo a lista de quem jogou hoje (um nome por linha). Jogadores novos entram com 0 pontos; quem já existe não perde os pontos.</p>
+    <textarea id="presenceInput" placeholder="Ex:&#10;Marcos&#10;Julia&#10;Pedro"></textarea>
+    <div class="row">
+      <button class="btn-primary" onclick="addPresence()">Adicionar presença</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span>Pontuação</h2>
+    <p class="hint">Clique em + para dar 1 ponto ao jogador na rodada.</p>
+    <ul class="players" id="playersList"></ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span>Pódio — Top 3</h2>
+    <div class="podium" id="podium"></div>
+  </section>
+
+</main>
+
+<footer>Os dados ficam salvos neste navegador (localStorage).</footer>
+
+<script>
+  const STORAGE_KEY = 'toca_bola_players';
+
+  function loadPlayers(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }catch(e){ return []; }
+  }
+
+  function savePlayers(players){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(players));
+  }
+
+  let players = loadPlayers();
+
+  function addPresence(){
+    const textarea = document.getElementById('presenceInput');
+    const names = textarea.value
+      .split('\n')
+      .map(n => n.trim())
+      .filter(n => n.length > 0);
+
+    names.forEach(name => {
+      const exists = players.find(p => p.name.toLowerCase() === name.toLowerCase());
+      if(!exists){
+        players.push({ name, points: 0 });
+      }
+    });
+
+    savePlayers(players);
+    textarea.value = '';
+    render();
+  }
+
+  function addPoint(name, delta){
+    const player = players.find(p => p.name === name);
+    if(player){
+      player.points = Math.max(0, player.points + delta);
+      savePlayers(players);
+      render();
+    }
+  }
+
+  function removePlayer(name){
+    players = players.filter(p => p.name !== name);
+    savePlayers(players);
+    render();
+  }
+
+  function render(){
+    renderPlayersList();
+    renderPodium();
+  }
+
+  function renderPlayersList(){
+    const list = document.getElementById('playersList');
+    list.innerHTML = '';
+
+    if(players.length === 0){
+      list.innerHTML = '<li class="empty">Nenhum jogador ainda. Cole a lista de presença acima.</li>';
+      return;
+    }
+
+    const sorted = [...players].sort((a,b) => b.points - a.points);
+
+    sorted.forEach(p => {
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <span class="pname">${escapeHtml(p.name)}</span>
+        <div class="pbtns">
+          <span class="pscore">${p.points}</span>
+          <button class="btn-sub" onclick="addPoint('${escapeAttr(p.name)}', -1)">−</button>
+          <button class="btn-add" onclick="addPoint('${escapeAttr(p.name)}', 1)">+</button>
+          <button class="btn-remove" onclick="removePlayer('${escapeAttr(p.name)}')">remover</button>
+        </div>
+      `;
+      list.appendChild(li);
+    });
+  }
+
+  function renderPodium(){
+    const podium = document.getElementById('podium');
+    podium.innerHTML = '';
+
+    const top3 = [...players].sort((a,b) => b.points - a.points).slice(0,3);
+
+    if(top3.length === 0){
+      podium.innerHTML = '<p class="empty">O pódio aparece assim que houver pontos.</p>';
+      return;
+    }
+
+    const medals = ['🥇','🥈','🥉'];
+    const classes = ['pod-1','pod-2','pod-3'];
+
+    top3.forEach((p, i) => {
+      const block = document.createElement('div');
+      block.className = 'pod-block ' + classes[i];
+      block.innerHTML = `
+        <div class="pod-name">${escapeHtml(p.name)}</div>
+        <div class="pod-pts">${p.points} pts</div>
+        <div class="pod-stand"><span class="pod-medal">${medals[i]}</span></div>
+      `;
+      podium.appendChild(block);
+    });
+  }
+
+  function escapeHtml(str){
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+  function escapeAttr(str){
+    return str.replace(/'/g, "\\'");
+  }
+
+  render();
+</script>
+
+</body>
+</html>
